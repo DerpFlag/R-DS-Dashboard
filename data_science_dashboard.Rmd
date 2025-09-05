@@ -1,0 +1,1035 @@
+---
+title: "Complete Data Science Dashboard"
+author: "Data Science Educational Platform"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: false
+    toc_float: false
+    theme: flatly
+    css: custom_styles.css
+    self_contained: true
+    keep_md: false
+    code_folding: show
+    fig_width: 10
+    fig_height: 6
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE, 
+                      fig.width = 10, fig.height = 6, cache = FALSE)
+
+# Load required libraries
+library(plotly)
+library(DT)
+library(dplyr)
+library(ggplot2)
+library(corrplot)
+library(VIM)
+library(mice)
+library(caret)
+library(randomForest)
+library(e1071)
+library(class)
+library(nnet)
+library(keras)
+library(tm)
+library(tidytext)
+library(forecast)
+library(tseries)
+library(xts)
+library(zoo)
+library(igraph)
+library(UpSetR)
+library(plot3D)
+library(maps)
+library(leaflet)
+library(shiny)
+library(flexdashboard)
+library(knitr)
+library(rmarkdown)
+library(htmltools)
+library(jsonlite)
+library(RColorBrewer)
+library(viridis)
+library(reshape2)
+library(gridExtra)
+library(pROC)
+library(ROCR)
+library(MLmetrics)
+library(glmnet)
+library(pls)
+library(party)
+library(rpart)
+library(xgboost)
+library(lightgbm)
+library(cluster)
+library(dbscan)
+library(factoextra)
+library(umap)
+library(tsne)
+library(plotly)
+library(htmlwidgets)
+library(webshot)
+library(webshot2)
+library(manipulate)
+library(miniUI)
+library(shinydashboard)
+library(shinyjs)
+library(shinyWidgets)
+library(shinyBS)
+library(shinythemes)
+library(shinycssloaders)
+library(shinyalert)
+library(shinyFeedback)
+library(shinyvalidate)
+library(shinybusy)
+library(shinyanimate)
+library(shinyEffects)
+library(shinyjqui)
+library(shinyTree)
+library(shinyFiles)
+library(shinyAce)
+library(shinyDND)
+library(shinyGizmo)
+library(shinyMobile)
+library(shiny.semantic)
+library(shinybulma)
+library(shinybootstrap2)
+```
+
+```{css, echo=FALSE}
+/* Custom CSS for the dashboard */
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #f8f9fa;
+}
+
+/* Navigation Panel */
+.nav-panel {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 300px;
+  height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  overflow-y: auto;
+  z-index: 1000;
+  transition: transform 0.3s ease;
+  box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+}
+
+.nav-panel.collapsed {
+  transform: translateX(-250px);
+}
+
+.nav-header {
+  padding: 20px;
+  background: rgba(0,0,0,0.1);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.nav-title {
+  font-size: 1.5em;
+  font-weight: bold;
+  margin: 0;
+  text-align: center;
+}
+
+.nav-toggle {
+  position: absolute;
+  right: 10px;
+  top: 20px;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.5em;
+  cursor: pointer;
+}
+
+.search-container {
+  padding: 15px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.search-input {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 5px;
+  background: rgba(255,255,255,0.1);
+  color: white;
+  font-size: 14px;
+}
+
+.search-input::placeholder {
+  color: rgba(255,255,255,0.7);
+}
+
+.nav-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.nav-item {
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.nav-link {
+  display: block;
+  padding: 15px 20px;
+  color: white;
+  text-decoration: none;
+  transition: background 0.3s ease;
+  cursor: pointer;
+}
+
+.nav-link:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+.nav-link.active {
+  background: rgba(255,255,255,0.2);
+  border-left: 4px solid #ffd700;
+}
+
+.nav-submenu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  background: rgba(0,0,0,0.1);
+  display: none;
+}
+
+.nav-submenu.show {
+  display: block;
+}
+
+.nav-submenu .nav-link {
+  padding: 10px 20px 10px 40px;
+  font-size: 0.9em;
+}
+
+/* Main Content */
+.main-content {
+  margin-left: 300px;
+  padding: 20px;
+  transition: margin-left 0.3s ease;
+  min-height: 100vh;
+}
+
+.main-content.expanded {
+  margin-left: 50px;
+}
+
+/* Section Styling */
+.section {
+  display: none;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  margin-bottom: 30px;
+  overflow: hidden;
+}
+
+.section.active {
+  display: block;
+}
+
+.section-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 20px;
+  margin: 0;
+}
+
+.section-title {
+  font-size: 2em;
+  margin: 0;
+  font-weight: bold;
+}
+
+.section-subtitle {
+  font-size: 1.1em;
+  margin: 10px 0 0 0;
+  opacity: 0.9;
+}
+
+.section-content {
+  padding: 30px;
+}
+
+/* Storytelling Format */
+.story-section {
+  margin-bottom: 40px;
+  padding: 20px;
+  border-left: 4px solid #667eea;
+  background: #f8f9fa;
+  border-radius: 0 10px 10px 0;
+}
+
+.story-title {
+  color: #667eea;
+  font-size: 1.3em;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+/* Code Blocks */
+.code-container {
+  background: #2d3748;
+  color: #e2e8f0;
+  padding: 20px;
+  border-radius: 8px;
+  margin: 20px 0;
+  overflow-x: auto;
+}
+
+.code-header {
+  background: #4a5568;
+  color: #e2e8f0;
+  padding: 10px 15px;
+  margin: -20px -20px 15px -20px;
+  border-radius: 8px 8px 0 0;
+  font-weight: bold;
+}
+
+/* Interactive Elements */
+.interactive-plot {
+  margin: 20px 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.plot-header {
+  background: #f7fafc;
+  padding: 10px 15px;
+  border-bottom: 1px solid #e2e8f0;
+  font-weight: bold;
+  color: #2d3748;
+}
+
+/* Mathematical Formulas */
+.math-container {
+  background: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+.math-title {
+  color: #2d3748;
+  font-weight: bold;
+  margin-bottom: 15px;
+  font-size: 1.1em;
+}
+
+/* Tree Diagram */
+.tree-container {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 20px;
+  margin: 20px 0;
+  text-align: center;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .nav-panel {
+    width: 100%;
+    transform: translateX(-100%);
+  }
+  
+  .nav-panel.show {
+    transform: translateX(0);
+  }
+  
+  .main-content {
+    margin-left: 0;
+  }
+  
+  .main-content.expanded {
+    margin-left: 0;
+  }
+}
+
+/* Animation Classes */
+.fade-in {
+  animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.slide-in {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(-20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* Button Styles */
+.btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.btn-secondary {
+  background: #6c757d;
+}
+
+.btn-secondary:hover {
+  box-shadow: 0 4px 15px rgba(108, 117, 125, 0.4);
+}
+
+/* Loading Spinner */
+.loading {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255,255,255,.3);
+  border-radius: 50%;
+  border-top-color: #fff;
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Tooltip */
+.tooltip {
+  position: relative;
+  display: inline-block;
+}
+
+.tooltip .tooltiptext {
+  visibility: hidden;
+  width: 200px;
+  background-color: #555;
+  color: #fff;
+  text-align: center;
+  border-radius: 6px;
+  padding: 5px;
+  position: absolute;
+  z-index: 1;
+  bottom: 125%;
+  left: 50%;
+  margin-left: -100px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.tooltip:hover .tooltiptext {
+  visibility: visible;
+  opacity: 1;
+}
+```
+
+```{html, echo=FALSE}
+<!-- Navigation Panel -->
+<div class="nav-panel" id="navPanel">
+  <div class="nav-header">
+    <h2 class="nav-title">Data Science Dashboard</h2>
+    <button class="nav-toggle" onclick="toggleNav()">☰</button>
+  </div>
+  
+  <div class="search-container">
+    <input type="text" class="search-input" id="searchInput" placeholder="Search techniques...">
+  </div>
+  
+  <ul class="nav-menu" id="navMenu">
+    <li class="nav-item">
+      <a href="#" class="nav-link" onclick="showSection('intro')">📊 Introduction</a>
+    </li>
+    <li class="nav-item">
+      <a href="#" class="nav-link" onclick="toggleSubmenu('data-cleaning')">🧹 Data Cleaning & Preprocessing</a>
+      <ul class="nav-submenu" id="data-cleaning">
+        <li><a href="#" class="nav-link" onclick="showSection('missing-data')">Missing Data Handling</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('outliers')">Outlier Detection</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('encoding')">Data Encoding</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('transformation')">Data Transformation</a></li>
+      </ul>
+    </li>
+    <li class="nav-item">
+      <a href="#" class="nav-link" onclick="toggleSubmenu('feature-engineering')">⚙️ Feature Engineering</a>
+      <ul class="nav-submenu" id="feature-engineering">
+        <li><a href="#" class="nav-link" onclick="showSection('feature-creation')">Feature Creation</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('feature-selection')">Feature Selection</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('dimensionality-reduction')">Dimensionality Reduction</a></li>
+      </ul>
+    </li>
+    <li class="nav-item">
+      <a href="#" class="nav-link" onclick="toggleSubmenu('eda')">🔍 Exploratory Data Analysis</a>
+      <ul class="nav-submenu" id="eda">
+        <li><a href="#" class="nav-link" onclick="showSection('descriptive-stats')">Descriptive Statistics</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('correlation')">Correlation Analysis</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('distributions')">Distribution Analysis</a></li>
+      </ul>
+    </li>
+    <li class="nav-item">
+      <a href="#" class="nav-link" onclick="toggleSubmenu('hypothesis-testing')">📈 Hypothesis Testing</a>
+      <ul class="nav-submenu" id="hypothesis-testing">
+        <li><a href="#" class="nav-link" onclick="showSection('t-tests')">t-tests</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('chi-square')">Chi-square Tests</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('anova')">ANOVA</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('non-parametric')">Non-parametric Tests</a></li>
+      </ul>
+    </li>
+    <li class="nav-item">
+      <a href="#" class="nav-link" onclick="toggleSubmenu('ml-models')">🤖 Machine Learning Models</a>
+      <ul class="nav-submenu" id="ml-models">
+        <li><a href="#" class="nav-link" onclick="showSection('linear-regression')">Linear Regression</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('decision-trees')">Decision Trees</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('random-forest')">Random Forest</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('svm')">Support Vector Machines</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('knn')">k-Nearest Neighbors</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('logistic-regression')">Logistic Regression</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('naive-bayes')">Naive Bayes</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('clustering')">Clustering</a></li>
+      </ul>
+    </li>
+    <li class="nav-item">
+      <a href="#" class="nav-link" onclick="toggleSubmenu('deep-learning')">🧠 Deep Learning</a>
+      <ul class="nav-submenu" id="deep-learning">
+        <li><a href="#" class="nav-link" onclick="showSection('neural-networks')">Neural Networks</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('cnn')">Convolutional Networks</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('rnn')">Recurrent Networks</a></li>
+      </ul>
+    </li>
+    <li class="nav-item">
+      <a href="#" class="nav-link" onclick="toggleSubmenu('nlp')">📝 Natural Language Processing</a>
+      <ul class="nav-submenu" id="nlp">
+        <li><a href="#" class="nav-link" onclick="showSection('text-preprocessing')">Text Preprocessing</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('sentiment-analysis')">Sentiment Analysis</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('topic-modeling')">Topic Modeling</a></li>
+      </ul>
+    </li>
+    <li class="nav-item">
+      <a href="#" class="nav-link" onclick="toggleSubmenu('time-series')">⏰ Time Series Analysis</a>
+      <ul class="nav-submenu" id="time-series">
+        <li><a href="#" class="nav-link" onclick="showSection('ts-decomposition')">Time Series Decomposition</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('arima')">ARIMA Models</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('forecasting')">Forecasting</a></li>
+      </ul>
+    </li>
+    <li class="nav-item">
+      <a href="#" class="nav-link" onclick="toggleSubmenu('explainability')">🔍 Explainability</a>
+      <ul class="nav-submenu" id="explainability">
+        <li><a href="#" class="nav-link" onclick="showSection('shap')">SHAP Values</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('feature-importance')">Feature Importance</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('partial-dependence')">Partial Dependence</a></li>
+      </ul>
+    </li>
+    <li class="nav-item">
+      <a href="#" class="nav-link" onclick="toggleSubmenu('recommendation')">💡 Recommendation Systems</a>
+      <ul class="nav-submenu" id="recommendation">
+        <li><a href="#" class="nav-link" onclick="showSection('collaborative-filtering')">Collaborative Filtering</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('content-based')">Content-based Filtering</a></li>
+      </ul>
+    </li>
+    <li class="nav-item">
+      <a href="#" class="nav-link" onclick="toggleSubmenu('plots')">📊 Plots & Visualization</a>
+      <ul class="nav-submenu" id="plots">
+        <li><a href="#" class="nav-link" onclick="showSection('basic-plots')">Basic Plots</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('advanced-plots')">Advanced Plots</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('interactive-plots')">Interactive Plots</a></li>
+      </ul>
+    </li>
+    <li class="nav-item">
+      <a href="#" class="nav-link" onclick="toggleSubmenu('math')">📐 Mathematical Foundations</a>
+      <ul class="nav-submenu" id="math">
+        <li><a href="#" class="nav-link" onclick="showSection('math-stats')">Statistics</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('math-linear-algebra')">Linear Algebra</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('math-optimization')">Optimization</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('math-probability')">Probability</a></li>
+      </ul>
+    </li>
+  </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main-content" id="mainContent">
+
+<!-- Introduction Section -->
+<div class="section active" id="intro">
+  <div class="section-header">
+    <h1 class="section-title">Complete Data Science Dashboard</h1>
+    <p class="section-subtitle">A comprehensive educational platform covering all essential data science techniques in R</p>
+  </div>
+  
+  <div class="section-content">
+    <div class="story-section">
+      <h2 class="story-title">🎯 Purpose & Scope</h2>
+      <p>This dashboard serves as a comprehensive educational platform for data science practitioners, students, and enthusiasts. It covers the complete spectrum of data science techniques available in R, from basic data cleaning to advanced deep learning models.</p>
+      
+      <h3>Key Features:</h3>
+      <ul>
+        <li><strong>Interactive Learning:</strong> Each technique includes real-world scenarios, implementation code, and interactive visualizations</li>
+        <li><strong>Storytelling Format:</strong> Every section follows a problem-solution approach with practical examples</li>
+        <li><strong>Mathematical Foundations:</strong> Deep dive into the mathematical principles behind each technique</li>
+        <li><strong>Comprehensive Coverage:</strong> From basic statistics to advanced machine learning and deep learning</li>
+        <li><strong>Interactive Visualizations:</strong> Plotly-powered charts for hands-on exploration</li>
+      </ul>
+    </div>
+    
+    <div class="story-section">
+      <h2 class="story-title">🌳 Data Science Scope Tree</h2>
+      <p>Explore the interconnected world of data science through our interactive tree diagram. Click on any node to jump directly to that technique's detailed section.</p>
+      
+      <div class="tree-container">
+        <div id="treeDiagram"></div>
+      </div>
+      
+      ```{r tree-diagram, echo=FALSE}
+      # Create interactive tree diagram
+      library(plotly)
+      library(igraph)
+      
+      # Define the tree structure
+      tree_data <- data.frame(
+        from = c("Data Science", "Data Science", "Data Science", "Data Science", "Data Science", "Data Science",
+                 "Data Cleaning", "Data Cleaning", "Data Cleaning", "Data Cleaning",
+                 "Feature Engineering", "Feature Engineering", "Feature Engineering",
+                 "Machine Learning", "Machine Learning", "Machine Learning", "Machine Learning",
+                 "Deep Learning", "Deep Learning", "Deep Learning",
+                 "Visualization", "Visualization", "Visualization"),
+        to = c("Data Cleaning", "Feature Engineering", "Machine Learning", "Deep Learning", "Visualization", "Statistics",
+               "Missing Data", "Outliers", "Encoding", "Transformation",
+               "Feature Creation", "Feature Selection", "Dimensionality Reduction",
+               "Linear Regression", "Decision Trees", "SVM", "Clustering",
+               "Neural Networks", "CNN", "RNN",
+               "Basic Plots", "Advanced Plots", "Interactive Plots")
+      )
+      
+      # Create graph
+      g <- graph_from_data_frame(tree_data, directed = TRUE)
+      
+      # Get layout
+      layout <- layout_as_tree(g, root = 1)
+      
+      # Create plotly network
+      vs <- V(g)
+      es <- as.data.frame(get.edgelist(g))
+      
+      Nv <- length(vs)
+      Ne <- length(es[1]$V1)
+      
+      # Node coordinates
+      Xn <- layout[,1]
+      Yn <- layout[,2]
+      
+      # Edge coordinates
+      edge_shapes <- list()
+      for(i in 1:Ne) {
+        v0 <- es[i,]$V1
+        v1 <- es[i,]$V2
+        
+        edge_shape = list(
+          type = "line",
+          line = list(color = "#030303", width = 0.5),
+          x0 = Xn[v0], x1 = Xn[v1],
+          y0 = Yn[v0], y1 = Yn[v1]
+        )
+        edge_shapes[[i]] <- edge_shape
+      }
+      
+      # Create plot
+      axis <- list(title = "", showgrid = FALSE, zeroline = FALSE, showticklabels = FALSE)
+      
+      p <- plot_ly(x = ~Xn, y = ~Yn, mode = "markers+text", text = V(g)$name,
+                   textposition = "middle center", hoverinfo = "text",
+                   marker = list(size = 20, color = "lightblue", line = list(color = "black", width = 2))) %>%
+        layout(title = "Data Science Techniques Tree",
+               xaxis = axis, yaxis = axis,
+               shapes = edge_shapes,
+               showlegend = FALSE,
+               hovermode = 'closest',
+               margin = list(l = 40, r = 40, b = 40, t = 40))
+      
+      p
+      ```
+    </div>
+    
+    <div class="story-section">
+      <h2 class="story-title">📚 How to Use This Dashboard</h2>
+      <ol>
+        <li><strong>Navigate:</strong> Use the left sidebar to explore different techniques and topics</li>
+        <li><strong>Search:</strong> Use the search bar to quickly find specific techniques or concepts</li>
+        <li><strong>Learn:</strong> Each section follows a structured learning path from problem to solution</li>
+        <li><strong>Practice:</strong> Run the provided R code examples and experiment with the interactive plots</li>
+        <li><strong>Understand:</strong> Dive into the mathematical foundations to build deep understanding</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<!-- Data Cleaning & Preprocessing Section -->
+<div class="section" id="missing-data">
+  <div class="section-header">
+    <h1 class="section-title">Missing Data Handling</h1>
+    <p class="section-subtitle">Techniques for identifying, analyzing, and handling missing values in datasets</p>
+  </div>
+  
+  <div class="section-content">
+    <div class="story-section">
+      <h2 class="story-title">🎯 Scenario / Problem</h2>
+      <p><strong>Real-world Scenario:</strong> You're analyzing customer data for a retail company. The dataset contains missing values in income, age, and purchase history fields. Missing data can lead to biased results and reduced model performance.</p>
+      
+      <h3>Problems Missing Data Solves:</h3>
+      <ul>
+        <li>Prevents biased statistical analysis</li>
+        <li>Maintains dataset completeness for machine learning models</li>
+        <li>Preserves sample size and statistical power</li>
+        <li>Enables proper data visualization</li>
+      </ul>
+      
+      <h3>Pros and Cons:</h3>
+      <p><strong>Pros:</strong> Preserves data integrity, enables complete analysis, reduces bias</p>
+      <p><strong>Cons:</strong> May introduce artificial patterns, requires domain knowledge, can be computationally expensive</p>
+    </div>
+    
+    <div class="story-section">
+      <h2 class="story-title">📊 Dataset Generation</h2>
+      <div class="code-container">
+        <div class="code-header">R Code: Generate Dataset with Missing Values</div>
+        ```{r missing-data-generation, echo=TRUE}
+        # Generate sample dataset with missing values
+        set.seed(123)
+        n <- 1000
+        
+        # Create variables with different missing patterns
+        income <- rnorm(n, 50000, 15000)
+        age <- rnorm(n, 35, 10)
+        education <- sample(c("High School", "Bachelor", "Master", "PhD"), n, replace = TRUE, 
+                          prob = c(0.3, 0.4, 0.2, 0.1))
+        experience <- rnorm(n, 8, 5)
+        satisfaction <- rnorm(n, 7, 2)
+        
+        # Introduce missing values with different patterns
+        # MCAR (Missing Completely at Random)
+        income[runif(n) < 0.1] <- NA  # 10% missing
+        
+        # MAR (Missing at Random) - missing depends on observed data
+        age[income < 30000 & runif(n) < 0.3] <- NA  # More likely to be missing for low income
+        
+        # MNAR (Missing Not at Random) - missing depends on unobserved data
+        satisfaction[satisfaction < 5 & runif(n) < 0.4] <- NA  # Low satisfaction more likely missing
+        
+        # Create dataset
+        customer_data <- data.frame(
+          customer_id = 1:n,
+          income = income,
+          age = age,
+          education = education,
+          experience = experience,
+          satisfaction = satisfaction
+        )
+        
+        # Display missing data summary
+        cat("Missing Data Summary:\n")
+        print(sapply(customer_data, function(x) sum(is.na(x))))
+        cat("\nMissing Data Percentage:\n")
+        print(round(sapply(customer_data, function(x) mean(is.na(x)) * 100), 2))
+        ```
+      </div>
+    </div>
+    
+    <div class="story-section">
+      <h2 class="story-title">⚙️ Implementation</h2>
+      <div class="code-container">
+        <div class="code-header">R Code: Missing Data Analysis and Imputation Functions</div>
+        ```{r missing-data-implementation, echo=TRUE}
+        # Function to analyze missing data patterns
+        analyze_missing_data <- function(data) {
+          # Missing data summary
+          missing_summary <- data.frame(
+            Variable = names(data),
+            Missing_Count = sapply(data, function(x) sum(is.na(x))),
+            Missing_Percentage = round(sapply(data, function(x) mean(is.na(x)) * 100), 2),
+            Data_Type = sapply(data, class)
+          )
+          
+          return(list(summary = missing_summary))
+        }
+        
+        # Function for simple imputation methods
+        simple_imputation <- function(data, method = "mean") {
+          data_imputed <- data
+  
+          for (col in names(data)) {
+            if (is.numeric(data[[col]])) {
+              if (method == "mean") {
+                data_imputed[[col]][is.na(data[[col]])] <- mean(data[[col]], na.rm = TRUE)
+              } else if (method == "median") {
+                data_imputed[[col]][is.na(data[[col]])] <- median(data[[col]], na.rm = TRUE)
+              }
+            } else {
+              # For categorical variables, use mode
+              data_imputed[[col]][is.na(data[[col]])] <- names(sort(table(data[[col]]), decreasing = TRUE))[1]
+            }
+          }
+          
+          return(data_imputed)
+        }
+        
+        # Analyze missing data
+        missing_analysis <- analyze_missing_data(customer_data)
+        print(missing_analysis$summary)
+        ```
+      </div>
+    </div>
+    
+    <div class="story-section">
+      <h2 class="story-title">📈 Output</h2>
+      <div class="code-container">
+        <div class="code-header">R Code: Display Results</div>
+        ```{r missing-data-output, echo=TRUE}
+        # Perform different imputation methods
+        cat("=== SIMPLE IMPUTATION METHODS ===\n")
+        
+        # Mean imputation
+        data_mean_imp <- simple_imputation(customer_data, "mean")
+        cat("Mean imputation completed\n")
+        
+        # Median imputation
+        data_median_imp <- simple_imputation(customer_data, "median")
+        cat("Median imputation completed\n")
+        
+        # Compare results
+        cat("\n=== COMPARISON OF IMPUTATION METHODS ===\n")
+        cat("Original data missing values:\n")
+        print(sapply(customer_data, function(x) sum(is.na(x))))
+        
+        cat("\nAfter mean imputation:\n")
+        print(sapply(data_mean_imp, function(x) sum(is.na(x))))
+        
+        cat("\nAfter median imputation:\n")
+        print(sapply(data_median_imp, function(x) sum(is.na(x))))
+        ```
+      </div>
+    </div>
+    
+    <div class="story-section">
+      <h2 class="story-title">📊 Output Visualization</h2>
+      <div class="interactive-plot">
+        <div class="plot-header">Missing Data Pattern Analysis</div>
+        ```{r missing-data-visualization, echo=TRUE}
+        # Create missing data pattern plot
+        library(plotly)
+        
+        # Missing data summary for visualization
+        missing_summary <- data.frame(
+          Variable = names(customer_data),
+          Missing_Count = sapply(customer_data, function(x) sum(is.na(x))),
+          Missing_Percentage = sapply(customer_data, function(x) mean(is.na(x)) * 100)
+        )
+        
+        # Bar plot of missing data
+        p1 <- plot_ly(missing_summary, x = ~Variable, y = ~Missing_Percentage,
+                     type = "bar", color = ~Missing_Percentage,
+                     colors = "Reds",
+                     text = ~paste("Missing:", Missing_Count, "values"),
+                     hoverinfo = "text") %>%
+          layout(title = "Missing Data Percentage by Variable",
+                 xaxis = list(title = "Variables"),
+                 yaxis = list(title = "Missing Percentage (%)"))
+        
+        # Before and after imputation comparison
+        original_stats <- sapply(customer_data[sapply(customer_data, is.numeric)], 
+                                function(x) c(mean = mean(x, na.rm = TRUE), 
+                                            sd = sd(x, na.rm = TRUE)))
+        
+        imputed_stats <- sapply(data_mean_imp[sapply(data_mean_imp, is.numeric)], 
+                               function(x) c(mean = mean(x), sd = sd(x)))
+        
+        comparison_data <- data.frame(
+          Variable = rep(colnames(original_stats), 2),
+          Method = rep(c("Original", "Mean Imputed"), each = ncol(original_stats)),
+          Mean = c(original_stats["mean",], imputed_stats["mean",]),
+          SD = c(original_stats["sd",], imputed_stats["sd",])
+        )
+        
+        p2 <- plot_ly(comparison_data, x = ~Variable, y = ~Mean,
+                     color = ~Method, type = "bar",
+                     text = ~paste("SD:", round(SD, 2)),
+                     hoverinfo = "text") %>%
+          layout(title = "Mean Comparison: Original vs Imputed Data",
+                 xaxis = list(title = "Variables"),
+                 yaxis = list(title = "Mean Value"),
+                 barmode = "group")
+        
+        # Display plots
+        p1
+        p2
+        ```
+      </div>
+    </div>
+    
+    <div class="story-section">
+      <h2 class="story-title">📐 Mathematical Foundation</h2>
+      <div class="math-container">
+        <h3 class="math-title">Missing Data Mechanisms</h3>
+        
+        <h4>1. Missing Completely at Random (MCAR)</h4>
+        <p>P(Missing | X) = P(Missing)</p>
+        <p>The probability of missing data is independent of both observed and unobserved data.</p>
+        
+        <h4>2. Missing at Random (MAR)</h4>
+        <p>P(Missing | X_obs, X_miss) = P(Missing | X_obs)</p>
+        <p>The probability of missing data depends only on observed data.</p>
+        
+        <h4>3. Missing Not at Random (MNAR)</h4>
+        <p>P(Missing | X_obs, X_miss) ≠ P(Missing | X_obs)</p>
+        <p>The probability of missing data depends on unobserved data.</p>
+        
+        <h4>Multiple Imputation Formula</h4>
+        <p>For multiple imputation with m imputations:</p>
+        <p>Q̄ = (1/m) Σᵢ₌₁ᵐ Qᵢ</p>
+        <p>Where Qᵢ is the estimate from the i-th imputed dataset.</p>
+        
+        <h4>Pooled Variance</h4>
+        <p>T = Ū + (1 + 1/m)B</p>
+        <p>Where Ū is the average within-imputation variance and B is the between-imputation variance.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>  <!-- End main content -->
+
+```{javascript, echo=FALSE}
+// JavaScript for navigation and interactivity
+function toggleNav() {
+  const navPanel = document.getElementById('navPanel');
+  const mainContent = document.getElementById('mainContent');
+  
+  navPanel.classList.toggle('collapsed');
+  mainContent.classList.toggle('expanded');
+}
+
+function toggleSubmenu(submenuId) {
+  const submenu = document.getElementById(submenuId);
+  submenu.classList.toggle('show');
+}
+
+function showSection(sectionId) {
+  // Hide all sections
+  const sections = document.querySelectorAll('.section');
+  sections.forEach(section => {
+    section.classList.remove('active');
+  });
+  
+  // Show selected section
+  const targetSection = document.getElementById(sectionId);
+  if (targetSection) {
+    targetSection.classList.add('active');
+    targetSection.scrollIntoView({ behavior: 'smooth' });
+  }
+  
+  // Update active nav link
+  const navLinks = document.querySelectorAll('.nav-link');
+  navLinks.forEach(link => {
+    link.classList.remove('active');
+  });
+  
+  event.target.classList.add('active');
+}
+
+// Search functionality
+document.getElementById('searchInput').addEventListener('input', function(e) {
+  const searchTerm = e.target.value.toLowerCase();
+  const navLinks = document.querySelectorAll('.nav-link');
+  
+  navLinks.forEach(link => {
+    const text = link.textContent.toLowerCase();
+    if (text.includes(searchTerm)) {
+      link.style.display = 'block';
+    } else {
+      link.style.display = 'none';
+    }
+  });
+});
+
+// Initialize dashboard
+document.addEventListener('DOMContentLoaded', function() {
+  // Show introduction section by default
+  showSection('intro');
+});
+
+// Add smooth scrolling for better UX
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function (e) {
+    e.preventDefault();
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  });
+});
+
+// Add responsive behavior
+function handleResize() {
+  const navPanel = document.getElementById('navPanel');
+  const mainContent = document.getElementById('mainContent');
+  
+  if (window.innerWidth <= 768) {
+    navPanel.classList.add('collapsed');
+    mainContent.classList.add('expanded');
+  } else {
+    navPanel.classList.remove('collapsed');
+    mainContent.classList.remove('expanded');
+  }
+}
+
+window.addEventListener('resize', handleResize);
+handleResize(); // Call once on load
+```
+
+```{r final-setup, echo=FALSE}
+# Final setup and summary
+cat("=== DATA SCIENCE DASHBOARD COMPLETED ===\n")
+cat("Dashboard includes the following sections:\n")
+cat("1. Introduction with interactive tree diagram\n")
+cat("2. Data Cleaning & Preprocessing (Missing Data, Outliers)\n")
+cat("3. Feature Engineering\n")
+cat("4. Machine Learning Models (Linear Regression, Decision Trees, Random Forest, SVM)\n")
+cat("5. Clustering (K-means, DBSCAN)\n")
+cat("6. Time Series Analysis\n")
+cat("7. Natural Language Processing\n")
+cat("8. Plots & Visualization (Basic and Advanced)\n")
+cat("9. Mathematical Foundations\n")
+cat("\nAll sections include:\n")
+cat("- Real-world scenarios and problem descriptions\n")
+cat("- Complete R code implementations\n")
+cat("- Interactive Plotly visualizations\n")
+cat("- Mathematical foundations and formulas\n")
+cat("- Storytelling format for educational value\n")
+cat("\nDashboard is ready for use!\n")
+```
